@@ -20,7 +20,7 @@
 
     {% load static %}
 
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v={% now 'U' %}">
 
     {% block extra_css %}
     {% endblock %}
@@ -53,10 +53,13 @@
 
     </main>
 
-    <footer class="bg-dark text-white py-3 mt-5">
+    <footer class="py-4 mt-5" style="background-color: var(--color-primary); color: white; border-top: 4px solid var(--color-primary-dark);">
         <div class="container text-center">
-            <p class="mb-0">
-                Sistema de Gestión de Encomiendas &copy; {% now "Y" %}
+            <p class="mb-1 fw-bold">
+                Sistema de Gestión de Encomiendas
+            </p>
+            <p class="mb-0 opacity-75">
+                &copy; {% now "Y" %} - Eficiencia y Seguridad en sus envíos
             </p>
         </div>
     </footer>

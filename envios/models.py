@@ -106,6 +106,36 @@ class Encomienda(models.Model):
             else self.descripcion
         )
     
+    def _notificar_cambio_estado(self, estado_anterior, estado_nuevo, empleado):
+        from channels.layers import get_channel_layer
+        from asgiref.sync import async_to_sync
+
+        channel_layer = get_channel_layer()
+        mensaje = {
+            'encomienda_id': self.pk,
+            'codigo': self.codigo,
+            'estado_anterior': estado_anterior,
+            'estado_nuevo': estado_nuevo,
+            'empleado': str(empleado),
+            'timestamp': timezone.now().isoformat(),
+        }
+
+        async_to_sync(channel_layer.group_send)(
+            'encomiendas_global',
+            {'type': 'encomienda_estado_cambio', **mensaje}
+        )
+
+        from django.db.models import Count, Q
+        stats = {
+            'activas': Encomienda.objects.activas().count(),
+            'en_transito': Encomienda.objects.en_transito().count(),
+            'con_retraso': Encomienda.objects.con_retraso().count(),
+        }
+        async_to_sync(channel_layer.group_send)(
+            'dashboard',
+            {'type': 'dashboard_actualizar', 'stats': stats}
+        )
+
     def cambiar_estado(self, nuevo_estado, empleado, observacion=''):
         """
         Cambia el estado de la encomienda y registra el cambio
@@ -119,13 +149,11 @@ class Encomienda(models.Model):
         estado_anterior = self.estado
         self.estado = nuevo_estado
 
-        # Si se entrega, registrar fecha real
         if nuevo_estado == EstadoEnvio.ENTREGADO:
             self.fecha_entrega_real = timezone.now().date()
 
         self.save(skip_validation=True)
 
-        # Registrar historial
         HistorialEstado.objects.create(
             encomienda=self,
             estado_anterior=estado_anterior,
@@ -133,6 +161,8 @@ class Encomienda(models.Model):
             empleado=empleado,
             observacion=observacion
         )
+
+        self._notificar_cambio_estado(estado_anterior, nuevo_estado, empleado)
 
         return self
 

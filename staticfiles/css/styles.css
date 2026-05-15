@@ -1,0 +1,295 @@
+/* static/css/styles.css */
+
+/* ─────────────────────────────────────────────
+   Variables globales del sistema
+───────────────────────────────────────────── */
+:root {
+    /* Colores de estados de encomienda */
+    --estado-pendiente: #6c757d;
+    --estado-transito: #d32f2f; /* Rojo */
+    --estado-destino: #fbc02d; /* Amarillo/Dorado para balance */
+    --estado-entregado: #2e7d32; /* Verde */
+    --estado-devuelto: #c62828; /* Rojo oscuro */
+
+    /* Colores generales del sistema - Tema Rojo y Blanco */
+    --color-primary: #d32f2f;
+    --color-primary-dark: #b71c1c;
+    --color-bg: #ffffff;
+    --color-text: #212121;
+    --color-secondary: #f5f5f5;
+
+    --shadow-sm: 0 2px 10px rgba(211, 47, 47, 0.08);
+}
+
+/* ─────────────────────────────────────────────
+   Cuerpo general
+───────────────────────────────────────────── */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--color-bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* ─────────────────────────────────────────────
+   Navbar
+───────────────────────────────────────────── */
+.navbar {
+    background-color: var(--color-primary) !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+}
+
+.navbar .nav-link {
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.navbar .nav-link:hover {
+    color: #fff !important;
+}
+
+.navbar .nav-link.active {
+    font-weight: 700;
+    color: #fff !important;
+    border-bottom: 2px solid #fff;
+}
+
+/* ─────────────────────────────────────────────
+   Cards generales
+───────────────────────────────────────────── */
+.card {
+    border: none;
+    border-radius: .5rem;
+    box-shadow: var(--shadow-sm);
+    transition:
+        transform .15s ease,
+        box-shadow .15s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .1);
+}
+
+.card-header {
+    font-weight: 600;
+    background-color: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, .06);
+}
+
+/* ─────────────────────────────────────────────
+   Tarjetas de estadísticas del dashboard
+───────────────────────────────────────────── */
+.stat-card {
+    border-left: 4px solid;
+}
+
+.stat-card.activas {
+    border-color: var(--estado-transito);
+}
+
+.stat-card.transito {
+    border-color: var(--estado-transito);
+}
+
+.stat-card.retraso {
+    border-color: var(--estado-devuelto);
+}
+
+.stat-card.entregadas {
+    border-color: var(--estado-entregado);
+}
+
+/* ─────────────────────────────────────────────
+   Badges de estado de encomienda
+───────────────────────────────────────────── */
+/*
+    Uso en el template:
+
+    <span class="badge-estado badge-{{ enc.estado }}">
+        {{ enc.get_estado_display }}
+    </span>
+
+    Django inyecta:
+    'PE', 'TR', 'DE', 'EN' o 'DV'
+*/
+
+.badge-estado {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .3px;
+    white-space: nowrap;
+}
+
+/* Pendiente */
+.badge-PE {
+    background-color: #e9ecef;
+    color: #495057;
+}
+
+/* En tránsito */
+.badge-TR {
+    background-color: #cfe2ff;
+    color: #084298;
+}
+
+/* En destino */
+.badge-DE {
+    background-color: #fff3cd;
+    color: #664d03;
+}
+
+/* Entregado */
+.badge-EN {
+    background-color: #d1e7dd;
+    color: #0a3622;
+}
+
+/* Devuelto */
+.badge-DV {
+    background-color: #f8d7da;
+    color: #58151c;
+}
+
+/* ─────────────────────────────────────────────
+   Tablas
+───────────────────────────────────────────── */
+.table thead th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    font-size: .82rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #6c757d;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(211, 47, 47, 0.04);
+    cursor: pointer;
+}
+
+/* ─────────────────────────────────────────────
+   Formularios
+───────────────────────────────────────────── */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 .25rem rgba(211, 47, 47, .15);
+}
+
+/* ─────────────────────────────────────────────
+   Paginación
+───────────────────────────────────────────── */
+.pagination .page-link {
+    color: var(--color-primary);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+/* ─────────────────────────────────────────────
+   Alertas flash
+───────────────────────────────────────────── */
+.alert {
+    animation: fadeAlert 5s ease forwards;
+}
+
+@keyframes fadeAlert {
+    0% {
+        opacity: 1;
+        max-height: 200px;
+    }
+
+    70% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        max-height: 0;
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
+    }
+}
+
+/* ─────────────────────────────────────────────
+   Sidebar del dashboard
+───────────────────────────────────────────── */
+.sidebar-link {
+    display: block;
+    padding: .5rem 1rem;
+    color: #495057;
+    text-decoration: none;
+    border-radius: .375rem;
+    transition: background .12s;
+}
+
+.sidebar-link:hover {
+    background: rgba(211, 47, 47, 0.08);
+    color: var(--color-primary);
+}
+
+.sidebar-link.active {
+    background: rgba(211, 47, 47, 0.1);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+/* ─────────────────────────────────────────────
+   Botones Personalizados
+   ───────────────────────────────────────────── */
+.btn-primary {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+}
+
+.btn-outline-primary {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+/* Sobrescritura de utilidades de Bootstrap */
+.text-primary {
+    color: var(--color-primary) !important;
+}
+
+.bg-primary {
+    background-color: var(--color-primary) !important;
+}
+
+.border-primary {
+    border-color: var(--color-primary) !important;
+}
+
+.list-group-item.active {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}

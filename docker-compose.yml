@@ -1,21 +1,21 @@
 services:
-  # Servicio de la app Django 
+  # Servicio de la app Django
   web:
     build: .
-    command: python manage.py runserver 0.0.0.0:8000
+    command: python -m daphne -b 0.0.0.0 -p 8000 config.asgi:application
     volumes:
       - .:/app
-    # monta el código en tiempo real 
     ports:
       - "8000:8000"
     env_file:
       - .env
-    # variables de entorno 
+    environment:
+      - REDIS_URL=redis://redis:6379/0
     depends_on:
       - db
       - redis
 
-  # Servicio de PostgreSQL 
+  # Servicio de PostgreSQL
   db:
     image: postgres:15-alpine
     volumes:
@@ -25,12 +25,20 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
 
+  # Servicio de Redis para Channels
   redis:
     image: redis:7-alpine
     ports:
       - '6379:6379'
     volumes:
       - redis_data:/data
+      - ./redis.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   postgres_data:

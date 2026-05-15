@@ -281,7 +281,7 @@ if DEBUG:
     SILKY_PYTHON_PROFILER = True
     SILKY_META = True   # mostrar queries de silk en el panel
 
-# -- Configuraci�n de Cach� con Redis ----------------------------
+# -- Configuraci�n de Cach� con Redis ----------------------------
 CACHES = {
     'default': {
         'BACKEND': 'django_redis.cache.RedisCache',
@@ -293,3 +293,28 @@ CACHES = {
 }
 
 CACHE_TTL = 60 * 15   # 15 minutos por defecto
+
+# ── Redis URL para desarrollo local ──────────────────────────────
+import sys
+REDIS_URL = config('REDIS_URL', default='redis://redis:6379/0')
+
+# ── Django Channels ─────────────────────────────────────────────
+# InMemoryChannelLayer para tests (sin Redis)
+if 'pytest' in sys.modules or 'test' in sys.argv:
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels.layers.InMemoryChannelLayer',
+        }
+    }
+else:
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels_redis.core.RedisChannelLayer',
+            'CONFIG': {
+                'hosts': [REDIS_URL],
+                'capacity': 100,
+                'expiry': 60,
+                'prefix': 'encomiendas',
+            },
+        },
+    }

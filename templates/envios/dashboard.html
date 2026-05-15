@@ -7,19 +7,60 @@ Dashboard — Encomiendas
 {% block content %}
 
 <div class="row mb-4">
-    <div class="col-12">
+    <div class="col-12 d-flex justify-content-between align-items-center">
         <h2 class="h3">
             <i class="fas fa-tachometer-alt me-2"></i>
             Dashboard
         </h2>
+        <span id="ws-badge" class="badge bg-secondary">Conectando...</span>
     </div>
 </div>
 
 <div class="row mb-4">
-    {% include 'partials/stat_card.html' with label='Activas' valor=total_activas icono='shipping-fast' color_hex='#0d6efd' %}
-    {% include 'partials/stat_card.html' with label='En tránsito' valor=en_transito icono='truck' color_hex='#0d6efd' %}
-    {% include 'partials/stat_card.html' with label='Con retraso' valor=con_retraso icono='exclamation-triangle' color_hex='#dc3545' %}
-    {% include 'partials/stat_card.html' with label='Entregadas hoy' valor=entregadas_hoy icono='check-circle' color_hex='#198754' %}
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm mb-3" style="border-left-color: #d32f2f">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="card-title text-muted mb-1">Activas</h6>
+                    <h2 class="mb-0" id="total_activas">{{ total_activas }}</h2>
+                </div>
+                <i class="fas fa-shipping-fast fa-2x text-muted opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm mb-3" style="border-left-color: #d32f2f">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="card-title text-muted mb-1">En tránsito</h6>
+                    <h2 class="mb-0" id="en_transito">{{ en_transito }}</h2>
+                </div>
+                <i class="fas fa-truck fa-2x text-muted opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm mb-3" style="border-left-color: #c62828">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="card-title text-muted mb-1">Con retraso</h6>
+                    <h2 class="mb-0" id="con_retraso">{{ con_retraso }}</h2>
+                </div>
+                <i class="fas fa-exclamation-triangle fa-2x text-muted opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card shadow-sm mb-3" style="border-left-color: #2e7d32">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="card-title text-muted mb-1">Entregadas hoy</h6>
+                    <h2 class="mb-0" id="entregadas_hoy">{{ entregas_hoy }}</h2>
+                </div>
+                <i class="fas fa-check-circle fa-2x text-muted opacity-50"></i>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Últimas encomiendas -->
@@ -81,4 +122,107 @@ Dashboard — Encomiendas
         </table>
     </div>
 </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const WS_URL = 'ws://' + window.location.host + '/ws/dashboard/';
+let ws;
+let eventoCount = 0;
+
+const ESTADOS = {
+    PE: 'Pendiente', TR: 'En tránsito',
+    DE: 'En destino', EN: 'Entregado', DV: 'Devuelto'
+};
+
+const COLORES_BADGE = {
+    PE: 'secondary', TR: 'primary',
+    DE: 'warning', EN: 'success', DV: 'danger'
+};
+
+function conectarWebSocket() {
+    ws = new WebSocket(WS_URL);
+
+    ws.onopen = function() {
+        console.log('WebSocket conectado al dashboard');
+        const badge = document.getElementById('ws-badge');
+        badge.textContent = 'EN VIVO';
+        badge.className = 'badge bg-success';
+    };
+
+    ws.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+
+        if (data.tipo === 'stats_iniciales' || data.tipo === 'stats_actualizado') {
+            actualizarContador('total_activas', data.stats.activas);
+            actualizarContador('en_transito', data.stats.en_transito);
+            actualizarContador('con_retraso', data.stats.con_retraso);
+            actualizarContador('entregadas_hoy', data.stats.entregadas_hoy);
+        }
+
+        if (data.tipo === 'estado_cambio') {
+            mostrarToast(data);
+            recargarTabla();
+        }
+    };
+
+    ws.onclose = function(event) {
+        const badge = document.getElementById('ws-badge');
+        badge.textContent = 'Desconectado';
+        badge.className = 'badge bg-danger';
+        console.log('WebSocket cerrado, codigo:', event.code);
+        if (event.code !== 1000) {
+            console.log('Reconectando en 3 segundos...');
+            setTimeout(conectarWebSocket, 3000);
+        }
+    };
+
+    ws.onerror = function(error) {
+        console.error('Error en el WebSocket del dashboard:', error);
+    };
+}
+
+function actualizarContador(id, nuevoValor) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const valorAnterior = parseInt(el.textContent);
+    if (valorAnterior === nuevoValor) return;
+    el.style.transition = 'transform 0.2s';
+    el.style.transform = 'scale(1.2)';
+    el.textContent = nuevoValor;
+    setTimeout(() => { el.style.transform = 'scale(1)'; }, 250);
+}
+
+function mostrarToast(data) {
+    const container = document.getElementById('toast-container') || crearToastContainer();
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${COLORES_BADGE[data.estado_nuevo]} alert-dismissible fade show`;
+    toast.style.cssText = 'min-width: 300px; box-shadow: 0 2px 8px rgba(0,0,0,.15);';
+    toast.innerHTML = `
+        <strong>${data.codigo}</strong><br>
+        ${ESTADOS[data.estado_anterior]} → ${ESTADOS[data.estado_nuevo]}<br>
+        <small>Por: ${data.empleado}</small>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 5000);
+}
+
+function crearToastContainer() {
+    const div = document.createElement('div');
+    div.id = 'toast-container';
+    div.style.cssText = 'position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;';
+    document.body.appendChild(div);
+    return div;
+}
+
+function recargarTabla() {
+    setTimeout(() => {
+        window.location.reload();
+    }, 1000);
+}
+
+document.addEventListener('DOMContentLoaded', conectarWebSocket);
+</script>
 {% endblock %}
