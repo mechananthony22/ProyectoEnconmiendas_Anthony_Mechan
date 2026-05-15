@@ -95,6 +95,16 @@ urlpatterns = [
     ),
 
     path(
+        'clientes/',
+        include('clientes.urls')
+    ),
+
+    path(
+        'rutas/',
+        include('rutas.urls')
+    ),
+
+    path(
         'accounts/login/',
         LoginView.as_view(template_name='accounts/login.html'),
         name='login'

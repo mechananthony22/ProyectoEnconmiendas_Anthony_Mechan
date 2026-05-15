@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Rutas - Encomiendas{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="h3">
+            <i class="fas fa-route me-2"></i>Rutas
+        </h2>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Origen</th>
+                    <th>Destino</th>
+                    <th>Precio Base</th>
+                    <th>Días de Entrega</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ruta in rutas %}
+                <tr>
+                    <td><code>{{ ruta.codigo }}</code></td>
+                    <td>{{ ruta.origen }}</td>
+                    <td>{{ ruta.destino }}</td>
+                    <td>S/ {{ ruta.precio_base }}</td>
+                    <td>{{ ruta.dias_entrega }} días</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-3">No hay rutas</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
